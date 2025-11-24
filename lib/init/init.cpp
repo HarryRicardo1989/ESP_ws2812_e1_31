@@ -1,4 +1,4 @@
-#include "esp_init.hpp"
+#include "init.hpp"
 #include "esp_sleep.h"
 #include "esp_task_wdt.h"
 
@@ -26,8 +26,11 @@ void tryConnectToWiFi()
 
     if (!wifi->isConnected())
     {
-        char *ssid = read_nvs_string_var(WIFI_SSID);
-        char *password = read_nvs_string_var(WIFI_PASS);
+        // char *ssid = read_nvs_string_var(WIFI_SSID);
+        // char *password = read_nvs_string_var(WIFI_PASS);
+        char *ssid = SSID_WIFI;
+        char *password = PASS_WIFI;
+
         wifi->connect(ssid, password);
 
         if (!waitForWiFiConnection(wifi, 30))
@@ -70,18 +73,4 @@ bool waitForWiFiConnection(WiFiManager *wifi, int timeoutSeconds)
         ESP_LOGI("WIFI-STATUS", "Waiting for WiFi connection and valid IP...");
     }
     return true;
-}
-
-extern "C"
-{
-    void cleanup()
-    {
-        if (wifi != nullptr)
-        {
-
-            esp_wifi_stop(); // se estiver usando Wi-Fi
-            delete wifi;
-            wifi = nullptr;
-        }
-    }
 }

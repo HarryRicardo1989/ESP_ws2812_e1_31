@@ -1,6 +1,6 @@
 
 #include "version.h"
-#include "esp_init.hpp"
+#include "init.hpp"
 #include "version.h"
 
 extern "C"
@@ -10,6 +10,9 @@ extern "C"
 
 void app_main()
 {
+
+    init();
+    initWifi();
 
     while (true)
     {

@@ -2,11 +2,11 @@
 #include "esp_app_format.h"
 #include "esp_ota_ops.h"
 
-#define MANUFACTORY (char *)"ASSA ABLOY"
+#define MANUFACTORY (char *)"RCP"
 
-#define FIRMWARE_VERSION_MAJOR 1    // 0 = DEV, 1+ = PROD
-#define FIRMWARE_VERSION_MINOR 8    // MINOR version when you add functionality in a backwards compatible manner
-#define FIRMWARE_VERSION_PATCH 2    // PATCH MAINTENANCE release number (bugfixes only)
+#define FIRMWARE_VERSION_MAJOR 0    // 0 = DEV, 1+ = PROD
+#define FIRMWARE_VERSION_MINOR 1    // MINOR version when you add functionality in a backwards compatible manner
+#define FIRMWARE_VERSION_PATCH 0    // PATCH MAINTENANCE release number (bugfixes only)
 #define FIRMWARE_VERSION_SUFFIX rc2 // BUILD SUFIX (Release Candidate)
 
 #define STRINGIFY_HELPER(x) #x

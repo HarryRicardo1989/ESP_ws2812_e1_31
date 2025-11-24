@@ -17,4 +17,4 @@ void init(void);
 
 void tryConnectToWiFi(void);
 bool waitForWiFiConnection(WiFiManager *wifi, int timeoutSeconds);
-void otaInit(void);
+void initWifi();
