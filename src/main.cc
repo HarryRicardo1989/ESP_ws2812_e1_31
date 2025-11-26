@@ -1,7 +1,5 @@
-
-#include "version.h"
+#include "config.h"
 #include "init.hpp"
-#include "version.h"
 
 extern "C"
 {
@@ -10,13 +8,13 @@ extern "C"
 
 void app_main()
 {
-
     init();
     initWifi();
+    // initE131();
+    // startLedFrameTask();
 
     while (true)
     {
-
-        vTaskDelay(0.5 * PORT_TICK_PERIOD_SECONDS);
+        vTaskDelay(5 * PORT_TICK_PERIOD_SECONDS);
     }
 }

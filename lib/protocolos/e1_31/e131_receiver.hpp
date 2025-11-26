@@ -1,16 +1,20 @@
 #pragma once
 
 #include <cstdint>
+#include <cstddef>
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
-#include "esp_err.h"
-#include "esp_log.h"
-
-#include "ws2812_strip.hpp"
-#include "config.hpp"
+#include "lwip/sockets.h"
+#include "config.h"
+#include "led_strip/led_strip.hpp" // <-- caminho corrigido
 
 namespace net
 {
+    static constexpr uint16_t kE131Port = 5568;
+    static constexpr size_t kE131UniverseOffset = 113;
+    static constexpr size_t kE131DmxDataOffset = 126;
+    static constexpr const char *kTag = "E131";
+
     struct UniverseMapEntry
     {
         uint16_t universe;
@@ -22,33 +26,31 @@ namespace net
     class E131Receiver
     {
     public:
-        E131Receiver(led::Ws2812Strip *strips[STRIP_COUNT]);
+        explicit E131Receiver(leds::LedStrip *strips[STRIP_COUNT])
+            : socket_fd(-1), task_handle(nullptr), universe_map_count(0)
+        {
+            for (int i = 0; i < STRIP_COUNT; ++i)
+                this->strips[i] = strips[i];
+        }
 
         esp_err_t start();
 
     private:
-        static constexpr const char *kTag = "E131Receiver";
-        static constexpr uint16_t kE131Port = 5568;
-        static constexpr size_t kE131UniverseOffset = 113;
-        static constexpr size_t kE131DmxDataOffset = 126;
+        static void taskEntry(void *arg);
+        void taskLoop();
+        void handlePacket(uint8_t *buffer, ssize_t length);
+        void mapUniverseToLeds(uint16_t universe, const uint8_t *dmx_data, size_t dmx_length);
+        void buildUniverseMap();
 
         int socket_fd;
         TaskHandle_t task_handle;
-        led::Ws2812Strip **strips;
+        leds::LedStrip *strips[STRIP_COUNT];
+
+        static constexpr uint16_t MAX_UNIVERSES_PER_STRIP = (MAX_LEDS_PER_STRIP + 169) / 170;
+        static constexpr uint16_t MAX_UNIVERSES_TOTAL = STRIP_COUNT * MAX_UNIVERSES_PER_STRIP;
 
         UniverseMapEntry universe_map[MAX_UNIVERSES_TOTAL];
         uint16_t universe_map_count;
-
-        static void taskEntry(void *arg);
-
-        void taskLoop();
-
-        void handlePacket(uint8_t *buffer, ssize_t length);
-
-        void buildUniverseMap();
-
-        void mapUniverseToLeds(uint16_t universe,
-                               const uint8_t *dmx_data,
-                               size_t dmx_length);
     };
+
 } // namespace net

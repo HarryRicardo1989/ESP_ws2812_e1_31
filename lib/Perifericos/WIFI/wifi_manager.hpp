@@ -20,6 +20,7 @@ public:
     bool isConnected();
     void scanAndConnect(); // Supondo que essa função já esteja implementada
     char *getSSID();       // Método para obter o SSID
+    esp_netif_t *getNetif() { return netif; }
 
 private:
     esp_netif_t *netif;

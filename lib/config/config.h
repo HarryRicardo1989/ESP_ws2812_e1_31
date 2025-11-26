@@ -1,12 +1,4 @@
-/**
- * @file tasks_common.h
- * @author Ricardo da Costa Paschoali (ricardo.paschoali@assaabloy.com)
- * @brief ALL of tasks things and commom defines
- * @date 2024-09-08
- *
- * @copyright Copyright (c) 2024
- *
- */
+
 #pragma once
 
 #include "freertos/FreeRTOS.h"
@@ -54,22 +46,12 @@
 #define WIFI_IP (char *)"wifiIP"
 #define WIFI_SSID (char *)"wifiSSIDAP"
 #define WIFI_PASS (char *)"wifiPassAP"
-
-// Total number of independent strips (up to 8)
 #define STRIP_COUNT 8
-
-// Max LEDs per strip (hardware limite / segurança)
 #define MAX_LEDS_PER_STRIP 610
-
-// DMX / E1.31 constants
 #define DMX_CHANNELS_PER_UNIVERSE 512
 #define DMX_CHANNELS_PER_LED 3
-#define MAX_UNIVERSES_PER_STRIP 4
-#define MAX_UNIVERSES_TOTAL (STRIP_COUNT * MAX_UNIVERSES_PER_STRIP)
 
-// --------- CONFIGURAR AQUI: GPIO de cada strip ----------
-// Use 0 LEDs para desabilitar um strip
-
+// ------- GPIOs (configure aqui) -------
 #define STRIP0_GPIO GPIO_NUM_13
 #define STRIP1_GPIO GPIO_NUM_12
 #define STRIP2_GPIO GPIO_NUM_14
@@ -79,8 +61,7 @@
 #define STRIP6_GPIO GPIO_NUM_33
 #define STRIP7_GPIO GPIO_NUM_32
 
-// --------- CONFIGURAR AQUI: LEDs por strip (máx 610) ----
-
+// ------- LED count (configure aqui) -------
 #define STRIP0_LED_COUNT 610
 #define STRIP1_LED_COUNT 610
 #define STRIP2_LED_COUNT 0
@@ -90,10 +71,7 @@
 #define STRIP6_LED_COUNT 0
 #define STRIP7_LED_COUNT 0
 
-// --------- CONFIGURAR AQUI: Universo inicial de cada strip ----
-// A quantidade de universos por strip é calculada automaticamente
-// com base em: ceil(LED_COUNT * 3 / 512)
-
+// ------- Universe base por strip -------
 #define STRIP0_UNIVERSE_START 1
 #define STRIP1_UNIVERSE_START 5
 #define STRIP2_UNIVERSE_START 9
@@ -103,11 +81,16 @@
 #define STRIP6_UNIVERSE_START 25
 #define STRIP7_UNIVERSE_START 29
 
-/****************** Wi-Fi CONFIG ************************/
+// ------- WIFI -------
+static constexpr const char *kWifiSsid = "Natal2023";
+static constexpr const char *kWifiPassphrase = "12345678";
 
-#define SSID_WIFI (char *)"Natal2023"
-#define PASS_WIFI (char *)"12345678"
+// static constexpr const char *kWifiSsid = "Automacao";
+// static constexpr const char *kWifiPassphrase = "Meunomeinteirotudojunto";
 
+// ------- IP FIXO -------
 static constexpr uint8_t kWifiIp[4] = {192, 168, 2, 23};
 static constexpr uint8_t kWifiGateway[4] = {192, 168, 2, 1};
 static constexpr uint8_t kWifiSubnet[4] = {255, 255, 255, 0};
+static constexpr uint8_t kWifiDns1[4] = {8, 8, 8, 8};
+static constexpr uint8_t kWifiDns2[4] = {1, 1, 1, 1};

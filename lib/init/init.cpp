@@ -1,76 +1,50 @@
 #include "init.hpp"
-#include "esp_sleep.h"
-#include "esp_task_wdt.h"
+#include "led_strip/led_manager.hpp"
+#include "e1_31/e131_receiver.hpp"
+#include "esp_log.h"
+#include "esp_event.h"
+#include "nvs_flash.h"
+#include "config.h"
+#include "WIFI/wifi_manager.hpp"
 
-WiFiManager *wifi = nullptr;
+static const char *TAG = "INIT";
 
-void init(void)
+void init()
 {
+    ESP_LOGI(TAG, "Inicializando NVS...");
+    nvs_flash_init();
 
-    esp_err_t ret = nvs_flash_init();
-    ESP_LOGI("NVS", "INIT");
-    if (ret == ESP_ERR_NVS_NO_FREE_PAGES || ret == ESP_ERR_NVS_NEW_VERSION_FOUND)
-    {
-        ESP_ERROR_CHECK(nvs_flash_erase());
-        ret = nvs_flash_init();
-    }
-    ESP_ERROR_CHECK(ret);
+    ESP_LOGI(TAG, "Inicializando strips (RMT legacy)...");
+    leds::LedManager::getInstance().initStrips();
 }
 
-void tryConnectToWiFi()
+void initWifi()
 {
-    if (wifi == nullptr)
+    ESP_LOGI(TAG, "Iniciando WiFi Manager...");
+
+    static WiFiManager wifi_manager;                  // tipo agora visível
+    wifi_manager.connect(kWifiSsid, kWifiPassphrase); // credenciais em config.h
+
+    while (!wifi_manager.isConnected())
     {
-        wifi = new WiFiManager();
+        ESP_LOGI(TAG, "Aguardando conexão Wi-Fi...");
+        vTaskDelay(pdMS_TO_TICKS(500));
     }
 
-    if (!wifi->isConnected())
-    {
-        // char *ssid = read_nvs_string_var(WIFI_SSID);
-        // char *password = read_nvs_string_var(WIFI_PASS);
-        char *ssid = SSID_WIFI;
-        char *password = PASS_WIFI;
+    ESP_LOGI(TAG, "Wi-Fi conectado com sucesso!");
 
-        wifi->connect(ssid, password);
-
-        if (!waitForWiFiConnection(wifi, 30))
-        {
-            save_nvs_string_var(WIFI_IP, (char *)"Unconnected");
-            save_nvs_string_var(WIFISSID, (char *)"Unconnected");
-            esp_restart();
-            return;
-        }
-
-        char buffer[20];
-        esp_ip4_addr_t ip = wifi->getIP();
-        ESP_LOGI("WIFI-STATUS", "Successfully connected to %s with IP: " IPSTR, wifi->getSSID(), IP2STR(&ip));
-
-        sprintf(buffer, "IP:%d.%d.%d.%d", IP2STR(&ip));
-
-        save_nvs_string_var(WIFISSID, wifi->getSSID());
-        save_nvs_string_var(WIFI_IP, buffer);
-    }
-    else
-    {
-        ESP_LOGI("WIFI-STATUS", "Already connected.");
-    }
+    // Animação de startup (verde->vermelho->azul->branco->apaga)
+    leds::LedManager::getInstance().runStartupAnimation();
 }
 
-bool waitForWiFiConnection(WiFiManager *wifi, int timeoutSeconds)
+void startE131()
 {
-    int waitedSeconds = 0;
-    ESP_LOGW("WDT", "TASK wait for wifi connection");
+    // Pega ponteiros das tiras gerenciadas pelo LedManager (RMT legacy)
+    static leds::LedStrip *strips[STRIP_COUNT];
+    for (int i = 0; i < STRIP_COUNT; ++i)
+        strips[i] = leds::LedManager::getInstance().getStrip(i);
 
-    while (!wifi->isConnected() || wifi->getIP().addr == 0)
-    {
-        if (waitedSeconds >= timeoutSeconds)
-        {
-            ESP_LOGE("WIFI-STATUS", "Timeout waiting for connection.");
-            return false;
-        }
-        vTaskDelay(pdMS_TO_TICKS(1000));
-        waitedSeconds++;
-        ESP_LOGI("WIFI-STATUS", "Waiting for WiFi connection and valid IP...");
-    }
-    return true;
+    static net::E131Receiver receiver(strips);
+    ESP_LOGI(TAG, "Inicializando E1.31 (UDP 5568)...");
+    receiver.start();
 }
